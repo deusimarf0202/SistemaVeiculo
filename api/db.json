@@ -1,14 +1,15 @@
 {
-  "itens": [
+  "veiculos": [
     {
-      "id": 1,
-      "nome": "Exemplo 1",
-      "descricao": "Substitua estes dados pelos do tema do grupo."
+      "nome": 1,
+      "modelo": "Exemplo 1",
+      "marca": "Substitua estes dados pelos do tema do grupo."
     },
     {
       "id": 2,
       "nome": "Exemplo 2",
-      "descricao": "Cada chave do objeto principal vira uma rota: /itens"
+      "modelo": "Exemplo 2",
+      "marca": "Substitua estes dados pelos do tema do grupo."
     }
   ]
 }
