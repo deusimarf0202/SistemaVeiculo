@@ -18,3 +18,9 @@ Para executar somente a API em modo de observação:
 ```bash
 npm run api
 ```
+## Integrantes
+
+Deusimar Firme
+Kauan Neemias
+Caio Bruno 
+João Miguel
