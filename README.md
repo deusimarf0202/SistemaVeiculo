@@ -1,16 +1,20 @@
 # Projeto Final — Web 1
 
-Página web em HTML + CSS + JavaScript puros.
+Catálogo de veículos desenvolvido com HTML, CSS e JavaScript puros.
 
 ## Como rodar
 
-Para executar a API local, edite o arquivo api/db.json e execute:
+Instale as dependências e inicie o servidor local:
 
 ```bash
-npm install 
-npm run api
+npm install
+npm start
 ```
 
-A API sobe em `http://localhost:3001`.
+O projeto e a API ficam disponíveis em `http://localhost:3001`. Os veículos podem ser editados em `api/db.json`.
 
-Se for usar a PokéAPI, pode apagar a pasta `api/` e o arquivo `package.json`.
+Para executar somente a API em modo de observação:
+
+```bash
+npm run api
+```

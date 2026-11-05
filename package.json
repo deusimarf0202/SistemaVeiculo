@@ -4,7 +4,9 @@
   "private": true,
   "description": "Projeto de Web I: HTML, CSS e JavaScript puro",
   "scripts": {
-    "api": "json-server --watch api/db.json --port 3001"
+    "api": "json-server --watch api/db.json --port 3001",
+    "dev": "json-server --watch api/db.json --static ./src --port 3001",
+    "start": "npm run dev"
   },
   "devDependencies": {
     "json-server": "0.17.4"

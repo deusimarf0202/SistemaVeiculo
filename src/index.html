@@ -1,15 +1,331 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema de venda de veículos</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AutoDrive – Compre seu carro</title>
+<style>
+:root{--bg:#f4f6fb;--surface:#fff;--text:#111827;--muted:#5b6475;--primary:#e11d48;--primary-t:#fff;--border:#dde2ec;--accent:#0f766e;--r:14px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1117;--surface:#171b24;--text:#eef1f7;--muted:#9aa4b8;--border:#2a3040;--accent:#2dd4bf;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1117;--surface:#171b24;--text:#eef1f7;--muted:#9aa4b8;--border:#2a3040;--accent:#2dd4bf;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;background-color:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:10px;border:1px solid var(--border);background:var(--surface);font-weight:600;min-height:44px}
+.btn.primary{background:var(--primary);color:var(--primary-t);border-color:var(--primary)}
+.btn.wa{background:#16a34a;color:#fff;border-color:#16a34a}
+.btn.block{width:100%}
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface);border-bottom:1px solid var(--border)}
+.top .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.02em}.logo span{color:var(--primary)}
+.nav{display:none;gap:4px;margin-left:16px}
+.nav a{padding:8px 14px;border-radius:8px;font-weight:600;color:var(--muted)}
+.nav a:hover,.nav a[aria-current="page"]{color:var(--text);background:var(--bg)}
+.top form{margin-left:auto;display:flex;min-width:0;flex:1;max-width:340px}
+.top input[type=search]{width:100%;min-width:0;padding:9px 14px;border:1px solid var(--border);border-radius:999px;background:var(--bg)}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bottom a{flex:1;text-align:center;padding:8px 4px;font-size:.78rem;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center}
+.bottom a b{font-size:1.25rem;line-height:1.2}
+.bottom a[aria-current="page"]{color:var(--primary)}
+main{padding:20px 0 96px;min-height:70vh}
+[hidden]{display:none!important}
+.hero{background:linear-gradient(120deg,#0f172a,#7f1d1d);color:#fff;border-radius:var(--r);padding:28px 22px;margin-bottom:20px}
+.hero h1{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.4rem);line-height:1.15}.hero p{margin:0;opacity:.85}
+/* catalog */
+.layout{display:grid;gap:20px}
+.fbtn{width:100%;justify-content:space-between}
+.filters{position:fixed;inset:0;z-index:60;background:var(--surface);padding:calc(16px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto;transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility .25s}
+.filters.open{transform:none;visibility:visible}
+.filters h2{font-size:1.05rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.field{margin-bottom:16px;border:0;padding:0}
+.field label,.field legend{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px;padding:0}
+.field select,.field input[type=number]{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)}
+.field input[type=range]{width:100%;accent-color:var(--primary)}
+.row{display:flex;gap:8px;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400!important;margin-bottom:4px!important}
+.chk input{width:20px;height:20px;accent-color:var(--primary)}
+.count{color:var(--muted);margin:0 0 12px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));list-style:none;padding:0;margin:0}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.card img{width:100%;aspect-ratio:5/3;object-fit:cover;display:block}
+.card .body{padding:14px 16px 16px}
+.card h3{margin:0;font-size:1.05rem}
+.card h3 a::after{content:"";position:absolute;inset:0}
+.card .meta{color:var(--muted);font-size:.9rem;margin:2px 0 8px}
+.price{font-weight:800;font-size:1.3rem;color:var(--primary)}
+.card .more{display:inline-block;margin-top:10px;font-weight:600;color:var(--accent)}
+.fav{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#444;font-size:1.4rem;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.fav[aria-pressed="true"]{color:var(--primary)}
+.empty{padding:40px 16px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--border);border-radius:var(--r)}
+/* detail */
+.crumbs{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:16px;color:var(--muted);font-size:.9rem}
+.dgrid{display:grid;gap:16px}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.box h2{margin:0 0 10px;font-size:1.05rem}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:var(--r);scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;scroll-snap-align:center;aspect-ratio:5/3;object-fit:cover}
+.gal{position:relative}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:1.3rem}
+.arrow.l{left:8px}.arrow.r{right:8px}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 72px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:none}
+.thumbs button[aria-current="true"]{border-color:var(--primary)}
+.thumbs img{width:100%;display:block;aspect-ratio:5/3;object-fit:cover}
+.pcount{margin:8px 0 0;color:var(--muted);font-size:.9rem}
+.dtitle{margin:0;font-size:1.35rem;line-height:1.25}
+.dprice{font-size:2rem;font-weight:800;color:var(--primary);margin:8px 0 0}
+.stack{display:grid;gap:10px;margin-top:14px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0}
+dt{color:var(--muted);font-size:.8rem}dd{margin:0;font-weight:600}
+.eq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.eq li::before{content:"✓ ";color:var(--accent);font-weight:800}
+.cta{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.cta .btn{flex:1;padding:10px}
+dialog{border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);width:min(92vw,440px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin-top:0}
+.out{font-size:1.5rem;font-weight:800;color:var(--accent);margin:10px 0}
+footer{border-top:1px solid var(--border);color:var(--muted);text-align:center;padding:20px 16px 110px;font-size:.85rem}
+body[data-view="detail"] .bottom,body[data-view="detail"] footer{display:none}
+body[data-view="detail"] main{padding-bottom:90px}
+@media (min-width:760px){
+ .nav{display:flex}.bottom{display:none}.cta{display:none}
+ main{padding-bottom:40px}footer{padding-bottom:24px}
+ .dgrid{grid-template-columns:1.25fr 1fr;grid-template-areas:"gal buy" "spec buy" "about dealer"}
+ .gal{grid-area:gal}.buy{grid-area:buy;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+ .spec{grid-area:spec}.about{grid-area:about}.dealer{grid-area:dealer}
+ body[data-view="detail"] footer{display:block}
+}
+@media (min-width:960px){
+ .layout{grid-template-columns:270px 1fr;align-items:start}
+ .fbtn,.fclose,.fapply{display:none}
+ .filters{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);inset:auto;transform:none;visibility:visible;border:1px solid var(--border);border-radius:var(--r);padding:18px;overflow:visible;z-index:1}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
+<body data-view="list">
+<header class="top">
+ <div class="wrap">
+  <a href="#inicio" class="logo" aria-label="AutoDrive, início">Auto<span>Drive</span></a>
+  <nav class="nav" aria-label="Principal">
+   <a href="#inicio" data-nav="inicio">Início</a><a href="#carros" data-nav="carros">Carros</a><a href="#favoritos" data-nav="favoritos">Favoritos <span id="favn"></span></a><a href="#contato" data-nav="contato">Contato</a>
+  </nav>
+  <form role="search" id="hsearch"><input type="search" id="hq" placeholder="🔍 Buscar nome ou modelo" aria-label="Buscar carro por nome ou modelo"></form>
+ </div>
+</header>
 
-<body>
-  <h1>Sistema de venda de veículos</h1>
-  <p>Bem-vindo ao meu site.</p>
+<main id="main" tabindex="-1" class="wrap">
+ <section id="v-list">
+  <div class="hero" id="hero"><h1>Seu próximo carro está aqui</h1><p>Seminovos revisados, com procedência e financiamento facilitado.</p></div>
+  <div class="layout">
+   <button class="btn fbtn" id="fopen" aria-expanded="false" aria-controls="filters"><span>Filtros e Pesquisa</span><span aria-hidden="true">▼</span></button>
+   <aside class="filters" id="filters" aria-label="Filtros">
+    <h2>Painel de filtros <button class="btn fclose" id="fclose" type="button" aria-label="Fechar filtros">✕</button></h2>
+    <form id="ff" autocomplete="off">
+     <div class="field"><label for="q">Nome ou modelo</label><input type="search" id="q" placeholder="Ex.: Civic" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)"></div>
+     <div class="field"><label for="marca">Marca</label><select id="marca"><option value="">Todas</option></select></div>
+     <div class="field"><label for="modelo">Modelo</label><select id="modelo"><option value="">Todos</option></select></div>
+     <fieldset class="field"><legend>Ano</legend><div class="row"><input type="number" id="amin" value="2018" min="2010" max="2026" aria-label="Ano mínimo"> até <input type="number" id="amax" value="2024" min="2010" max="2026" aria-label="Ano máximo"></div></fieldset>
+     <div class="field"><label for="pmax">Preço máximo: <output id="pout"></output></label><input type="range" id="pmax" min="40000" max="200000" step="5000" value="200000"></div>
+     <fieldset class="field"><legend>Combustível</legend><label class="chk"><input type="checkbox" name="comb" value="Flex" checked> Flex</label><label class="chk"><input type="checkbox" name="comb" value="Diesel" checked> Diesel</label><label class="chk"><input type="checkbox" name="comb" value="Híbrido" checked> Híbrido</label></fieldset>
+     <label class="chk field"><input type="checkbox" id="onlyfav"> Apenas favoritos ♥</label>
+     <button class="btn primary block fapply" type="button" id="fapply">Ver resultados</button>
+     <button class="btn block" type="reset" id="freset" style="margin-top:8px">Limpar filtros</button>
+    </form>
+   </aside>
+   <div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <ul class="grid" id="grid" aria-label="Catálogo de veículos"></ul>
+    <p class="empty" id="empty" hidden>Nenhum veículo encontrado com esses filtros.</p>
+   </div>
+  </div>
+ </section>
+
+ <article id="v-detail" hidden></article>
+
+ <section id="v-contact" hidden class="box">
+  <h1>Contato</h1>
+  <p><strong>Matriz Centro</strong><br>Av. Principal, 1000 – Centro<br>Telefone: (11) 99999-9999<br>Atendimento: seg. a sáb., 9h às 19h</p>
+  <p class="count">Todos os dados deste site são fictícios.</p>
+  <a class="btn wa" href="https://wa.me/5511999999999" rel="noopener">💬 Falar no WhatsApp</a>
+ </section>
+</main>
+<footer>© 2026 AutoDrive – sistema fictício de demonstração.</footer>
+
+<nav class="bottom" aria-label="Navegação inferior">
+ <a href="#inicio" data-nav="inicio"><b>🏠</b>Início</a><a href="#carros" data-nav="carros"><b>🚗</b>Carros</a><a href="#favoritos" data-nav="favoritos"><b>♥</b>Favoritos</a><a href="#contato" data-nav="contato"><b>📞</b>Contato</a>
+</nav>
+<dialog id="dlg"></dialog>
+
+<script>
+/* Para usar fotos reais, preencha "fotos" de cada carro com os caminhos das imagens.
+   Exemplo: fotos:["img/corolla-1.jpg","img/corolla-2.jpg","img/corolla-3.jpg"]
+   A primeira foto aparece no card. Se "fotos" estiver vazio, usa ilustrações geradas. */
+let cars=[
+{id:1,fotos:[],marca:"Toyota",modelo:"Corolla",versao:"2.0 XEi Flex",ano:2023,km:25000,preco:135000,cor:"Prata",hex:"#b8c0cc",comb:"Flex",cambio:"Automático CVT",motor:"2.0 Flex 177cv",freios:"Disco ABS nas 4 rodas",desc:"Único dono, todas as revisões feitas na concessionária. Ótimo estado de conservação.",eq:["Ar-condicionado","ABS","Bancos de couro","Multimídia 10\"","Piloto automático","Câmera de ré"]},
+{id:2,fotos:[],marca:"Honda",modelo:"Civic",versao:"1.5 Turbo",ano:2022,km:38000,preco:142000,cor:"Preto",hex:"#1f2937",comb:"Flex",cambio:"Automático CVT",motor:"1.5 Turbo 173cv",freios:"Disco ABS nas 4 rodas",desc:"Esportivo e econômico, com revisões em dia e manual completo.",eq:["Ar digital","ABS","Teto solar","Multimídia","Sensor de estacionamento","Faróis full LED"]},
+{id:3,fotos:[],marca:"Chevrolet",modelo:"Onix",versao:"1.0 Turbo LT",ano:2021,km:45000,preco:75000,cor:"Branco",hex:"#f1f5f9",comb:"Flex",cambio:"Manual 6 marchas",motor:"1.0 Turbo 116cv",freios:"Disco/tambor com ABS",desc:"Compacto ágil, perfeito para a cidade e com baixo consumo.",eq:["Ar-condicionado","ABS","Multimídia","Direção elétrica","Vidros elétricos"]},
+{id:4,fotos:[],marca:"Jeep",modelo:"Compass",versao:"1.3 Turbo Longitude",ano:2023,km:15000,preco:168000,cor:"Vermelho",hex:"#c81e3a",comb:"Flex",cambio:"Automático 6 marchas",motor:"1.3 Turbo 185cv",freios:"Disco ABS nas 4 rodas",desc:"SUV espaçoso e confortável, praticamente zero quilômetro.",eq:["Ar dual zone","ABS","Bancos em couro","Multimídia 10\"","Câmera 360°","Porta-malas elétrico"]},
+{id:5,fotos:[],marca:"Volkswagen",modelo:"T-Cross",versao:"1.4 250 TSI",ano:2022,km:30000,preco:119000,cor:"Azul",hex:"#2563eb",comb:"Flex",cambio:"Automático 6 marchas",motor:"1.4 TSI 150cv",freios:"Disco/tambor com ABS",desc:"SUV compacto com ótimo espaço interno e conectividade completa.",eq:["Ar-condicionado","ABS","Painel digital","Multimídia","Sensor de chuva"]},
+{id:6,fotos:[],marca:"Toyota",modelo:"Hilux",versao:"2.8 SRX Diesel 4x4",ano:2021,km:62000,preco:195000,cor:"Cinza",hex:"#6b7280",comb:"Diesel",cambio:"Automático 6 marchas",motor:"2.8 Diesel 204cv",freios:"Disco ABS nas 4 rodas",desc:"Picape robusta, ideal para trabalho e lazer. Tração 4x4.",eq:["Ar dual zone","ABS","Bancos em couro","Multimídia","Estribo lateral","Capota marítima"]},
+{id:7,fotos:[],marca:"Hyundai",modelo:"HB20",versao:"1.0 Comfort",ano:2020,km:52000,preco:58000,cor:"Prata",hex:"#cbd5e1",comb:"Flex",cambio:"Manual 5 marchas",motor:"1.0 Flex 80cv",freios:"Disco/tambor com ABS",desc:"Econômico, confiável e com excelente custo-benefício.",eq:["Ar-condicionado","ABS","Direção elétrica","Vidros elétricos"]},
+{id:8,fotos:[],marca:"Toyota",modelo:"Corolla Cross",versao:"1.8 Hybrid XRX",ano:2024,km:8000,preco:189000,cor:"Branco",hex:"#e2e8f0",comb:"Híbrido",cambio:"Automático CVT",motor:"1.8 Híbrido 122cv",freios:"Disco ABS nas 4 rodas",desc:"Híbrido com baixíssimo consumo, único dono e garantia de fábrica.",eq:["Ar dual zone","ABS","Bancos em couro","Multimídia 10\"","Piloto adaptativo","Carregador wireless"]}
+];
+
+async function loadCars(){
+ try{
+  const response=await fetch("/veiculos");
+  if(!response.ok)throw new Error("Falha ao carregar veículos");
+  const apiCars=await response.json();
+  if(!Array.isArray(apiCars)||!apiCars.length)return;
+  cars=apiCars;
+  const marcasAtivas=[...new Set(cars.map(c=>c.marca))].sort();
+  $("#marca").length=1;
+  marcasAtivas.forEach(m=>$("#marca").add(new Option(m,m)));
+  fillModels();render();
+ }catch(error){console.info("Usando catálogo local.",error)}
+}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const brl=n=>n.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const kmf=n=>n.toLocaleString("pt-BR")+" km";
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let favs=[];try{favs=JSON.parse(localStorage.getItem("autodrive-favs"))||[]}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem("autodrive-favs",JSON.stringify(favs))}catch(e){}};
+const bgs=[["#dbeafe","#bfdbfe"],["#fef3c7","#fde68a"],["#ede9fe","#ddd6fe"],["#dcfce7","#bbf7d0"]];
+const labels=["Vista lateral","Vista traseira","Interior","Detalhe"];
+function img(c,i=0){
+ if(c.fotos&&c.fotos[i])return c.fotos[i];
+ const b=bgs[(c.id+i)%4],flip=i%2?"translate(400,0) scale(-1,1)":"",sc=i==3?"translate(-80,-50) scale(1.4)":"";
+ const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240"><rect width="400" height="240" fill="${b[0]}"/><rect y="188" width="400" height="52" fill="${b[1]}"/><g transform="${flip}"><g transform="${sc}"><path d="M50 172 L62 132 Q74 110 108 106 L168 100 Q200 70 252 72 L304 80 Q334 100 348 132 L358 152 Q362 172 342 174 L58 174Z" fill="${c.hex}" stroke="#0003" stroke-width="2"/><path d="M178 104 Q204 82 246 84 L288 90 Q308 106 316 126 L186 126Z" fill="#bae6fd"/><circle cx="118" cy="176" r="25" fill="#1f2937"/><circle cx="118" cy="176" r="11" fill="#cbd5e1"/><circle cx="292" cy="176" r="25" fill="#1f2937"/><circle cx="292" cy="176" r="11" fill="#cbd5e1"/></g></g><text x="200" y="228" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">${c.marca} ${c.modelo} · ${labels[i]}</text></svg>`;
+ return "data:image/svg+xml,"+encodeURIComponent(s);
+}
+const isFav=id=>favs.includes(id);
+/* ---------- catalog ---------- */
+const marcas=[...new Set(cars.map(c=>c.marca))].sort();
+marcas.forEach(m=>$("#marca").add(new Option(m,m)));
+function fillModels(){
+ const m=$("#marca").value,cur=$("#modelo").value;
+ $("#modelo").length=1;
+ [...new Set(cars.filter(c=>!m||c.marca===m).map(c=>c.modelo))].sort().forEach(x=>$("#modelo").add(new Option(x,x)));
+ $("#modelo").value=[...$("#modelo").options].some(o=>o.value===cur)?cur:"";
+}
+function card(c){
+ return `<li><article class="card"><button class="fav" type="button" data-fav="${c.id}" aria-pressed="${isFav(c.id)}" aria-label="Favoritar ${c.marca} ${c.modelo}">${isFav(c.id)?"♥":"♡"}</button>
+ <img src="${img(c)}" alt="${c.marca} ${c.modelo} ${c.cor}" loading="lazy"><div class="body"><h3><a href="#carro-${c.id}">${c.marca} ${c.modelo} ${c.versao}</a></h3>
+ <p class="meta">${c.ano} • ${kmf(c.km)} • ${c.comb}</p><p class="price">${brl(c.preco)}</p><span class="more">Ver detalhes →</span></div></article></li>`;
+}
+function render(){
+ const q=norm($("#q").value.trim()),m=$("#marca").value,mo=$("#modelo").value,a1=+$("#amin").value||0,a2=+$("#amax").value||9999,pm=+$("#pmax").value;
+ const cb=$$("input[name=comb]:checked").map(x=>x.value),of=$("#onlyfav").checked;
+ $("#pout").textContent=brl(pm);
+ const list=cars.filter(c=>(!q||norm(`${c.marca} ${c.modelo} ${c.versao}`).includes(q))&&(!m||c.marca===m)&&(!mo||c.modelo===mo)&&c.ano>=a1&&c.ano<=a2&&c.preco<=pm&&cb.includes(c.comb)&&(!of||isFav(c.id)));
+ $("#grid").innerHTML=list.map(card).join("");
+ $("#empty").hidden=list.length>0;
+ $("#count").textContent=`Mostrando ${list.length} ${list.length===1?"resultado":"resultados"}`;
+ $("#fapply").textContent=`Ver ${list.length} ${list.length===1?"resultado":"resultados"}`;
+ $("#favn").textContent=favs.length?`(${favs.length})`:"";
+}
+$("#ff").addEventListener("input",e=>{if(e.target.id==="marca")fillModels();$("#q").value!==$("#hq").value&&($("#hq").value=$("#q").value);render()});
+$("#ff").addEventListener("reset",()=>setTimeout(()=>{fillModels();$("#hq").value="";render()}));
+$("#hq").addEventListener("input",e=>{$("#q").value=e.target.value;if(!/^#(inicio|carros|favoritos)?$/.test(location.hash))location.hash="carros";render()});
+$("#hsearch").addEventListener("submit",e=>e.preventDefault());
+const fl=$("#filters");
+const setF=o=>{fl.classList.toggle("open",o);$("#fopen").setAttribute("aria-expanded",o)};
+$("#fopen").onclick=()=>setF(true);$("#fclose").onclick=$("#fapply").onclick=()=>setF(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")setF(false)});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-fav]");if(!b)return;
+ e.preventDefault();const id=+b.dataset.fav;
+ favs=isFav(id)?favs.filter(x=>x!==id):[...favs,id];saveFavs();
+ if(location.hash.startsWith("#carro-"))detail(id,true);else render();
+});
+/* ---------- detail ---------- */
+function pmt(v,n,i=0.0149){return v*i/(1-Math.pow(1+i,-n))}
+function detail(id,keep){
+ const c=cars.find(x=>x.id===id);
+ if(!c){location.hash="carros";return}
+ const entrada=Math.round(c.preco*.3/1000)*1000,par=pmt(c.preco-entrada,48);
+ const n=c.fotos&&c.fotos.length?c.fotos.length:4,idx=Array.from({length:n},(_,i)=>i);
+ const prevScroll=keep?$("#track")?.scrollLeft:0;
+ $("#v-detail").innerHTML=`
+ <nav class="crumbs" aria-label="Você está em"><a class="btn" href="#carros">← Voltar para a lista</a><span>Catálogo › ${c.marca} › ${c.modelo} ${c.versao.split(" ").slice(0,2).join(" ")}</span></nav>
+ <div class="dgrid">
+  <section class="gal" aria-label="Galeria de fotos"><div class="gal" style="position:relative"><div class="track" id="track" tabindex="0">${idx.map(i=>`<img src="${img(c,i)}" alt="${c.marca} ${c.modelo} – ${labels[i]||"Foto "+(i+1)}">`).join("")}</div>
+   <button class="arrow l" data-go="-1" aria-label="Foto anterior">‹</button><button class="arrow r" data-go="1" aria-label="Próxima foto">›</button></div>
+   <div class="thumbs">${idx.map(i=>`<button type="button" data-th="${i}" aria-label="Ver foto ${i+1}" ${i?"":'aria-current="true"'}><img src="${img(c,i)}" alt=""></button>`).join("")}</div>
+   <p class="pcount" id="pc">Foto 1 de ${n}</p></section>
+  <section class="box buy" aria-label="Painel de compra e contato"><h1 class="dtitle">${c.marca} ${c.modelo} ${c.versao}</h1>
+   <p style="color:var(--muted);margin:4px 0 0">Ano: ${c.ano} | ${kmf(c.km)} | ${c.cor}</p>
+   <p class="dprice">${brl(c.preco)}</p><p style="margin:0;color:var(--muted)">ou entrada de ${brl(entrada)} + 48x de ${brl(par)}</p>
+   <div class="stack"><a class="btn wa" href="https://wa.me/5511999999999?text=${encodeURIComponent("Olá! Tenho interesse no "+c.marca+" "+c.modelo+" "+c.ano)}" rel="noopener">💬 Falar com vendedor (WhatsApp)</a>
+   <button class="btn" data-act="test">📅 Agendar test-drive</button><button class="btn" data-act="fin">💲 Simular financiamento</button>
+   <button class="btn" data-fav="${c.id}" aria-pressed="${isFav(c.id)}">${isFav(c.id)?"♥ Nos favoritos":"♡ Adicionar aos favoritos"}</button></div></section>
+  <section class="box spec" aria-labelledby="h-spec"><h2 id="h-spec">Especificações rápidas</h2><dl><div><dt>Ano</dt><dd>${c.ano}</dd></div><div><dt>Câmbio</dt><dd>${c.cambio}</dd></div><div><dt>Quilometragem</dt><dd>${kmf(c.km)}</dd></div><div><dt>Cor</dt><dd>${c.cor}</dd></div><div><dt>Motor</dt><dd>${c.motor}</dd></div><div><dt>Freios</dt><dd>${c.freios}</dd></div></dl></section>
+  <section class="box about" aria-labelledby="h-ab"><h2 id="h-ab">Sobre o veículo</h2><p>${c.desc}</p><h2>Equipamentos de série</h2><ul class="eq">${c.eq.map(x=>`<li>${x}</li>`).join("")}</ul></section>
+  <section class="box dealer" aria-labelledby="h-dl"><h2 id="h-dl">Dados da concessionária</h2><p style="margin:0">Unidade: Matriz Centro<br>Endereço: Av. Principal, 1000<br>Telefone: (11) 99999-9999</p></section>
+ </div>
+ <div class="cta"><a class="btn wa" href="https://wa.me/5511999999999" rel="noopener">💬 WhatsApp</a><button class="btn" data-act="fin">📋 Simular</button></div>`;
+ const t=$("#track");if(prevScroll)t.scrollLeft=prevScroll;
+ t.addEventListener("scroll",()=>{const i=Math.round(t.scrollLeft/t.clientWidth);$("#pc").textContent=`Foto ${i+1} de ${n}`;$$("[data-th]").forEach(b=>b.setAttribute("aria-current",+b.dataset.th===i))});
+ $("#v-detail").onclick=e=>{
+  const g=e.target.closest("[data-go]"),th=e.target.closest("[data-th]"),a=e.target.closest("[data-act]");
+  if(g)t.scrollBy({left:g.dataset.go*t.clientWidth,behavior:"smooth"});
+  if(th)t.scrollTo({left:th.dataset.th*t.clientWidth,behavior:"smooth"});
+  if(a)a.dataset.act==="fin"?finDlg(c):testDlg(c);
+ };
+ document.title=`${c.marca} ${c.modelo} – AutoDrive`;
+}
+const dlg=$("#dlg");
+function finDlg(c){
+ dlg.innerHTML=`<form method="dialog"><h2>Simular financiamento</h2><p style="margin:0 0 10px">${c.marca} ${c.modelo} – ${brl(c.preco)}</p>
+ <div class="field"><label for="ent">Entrada: <output id="eo"></output></label><input type="range" id="ent" min="0" max="${c.preco*.8}" step="1000" value="${Math.round(c.preco*.3/1000)*1000}"></div>
+ <div class="field"><label for="prz">Prazo</label><select id="prz"><option>12</option><option>24</option><option>36</option><option selected>48</option><option>60</option></select></div>
+ <p class="out" id="res" aria-live="polite"></p><p style="color:var(--muted);font-size:.8rem">Simulação fictícia com taxa de 1,49% a.m.</p><button class="btn block">Fechar</button></form>`;
+ const up=()=>{const e=+$("#ent").value,n=+$("#prz").value;$("#eo").textContent=brl(e);$("#res").textContent=`${n}x de ${brl(pmt(c.preco-e,n))}`};
+ dlg.oninput=up;up();dlg.showModal();
+}
+function testDlg(c){
+ dlg.oninput=null;
+ dlg.innerHTML=`<form id="tf"><h2>Agendar test-drive</h2><p style="margin:0 0 10px">${c.marca} ${c.modelo}</p>
+ <div class="field"><label for="tn">Seu nome</label><input id="tn" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)"></div>
+ <div class="field"><label for="td">Data desejada</label><input type="date" id="td" required style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)"></div>
+ <button class="btn primary block">Confirmar agendamento</button></form>`;
+ $("#tf").onsubmit=e=>{e.preventDefault();dlg.innerHTML=`<h2>Solicitação enviada ✓</h2><p>Obrigado, ${$("#tn").value}! Entraremos em contato para confirmar o test-drive (demonstração fictícia).</p><button class="btn block" onclick="dlg.close()">Fechar</button>`};
+ dlg.showModal();
+}
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+/* ---------- routing ---------- */
+function route(){
+ const h=location.hash.slice(1),m=h.match(/^carro-(\d+)$/);
+ const view=m?"detail":h==="contato"?"contact":"list";
+ document.body.dataset.view=view;setF(false);
+ $("#v-list").hidden=view!=="list";$("#v-detail").hidden=view!=="detail";$("#v-contact").hidden=view!=="contact";
+ $$("[data-nav]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===(m?"carros":h||"inicio")));
+ $$("[data-nav][aria-current]").forEach(a=>a.setAttribute("aria-current","page"));
+ if(view==="detail")detail(+m[1]);
+ else{
+  $("#hero").hidden=h==="carros"||h==="favoritos";
+  $("#onlyfav").checked=h==="favoritos";
+  document.title=view==="contact"?"Contato – AutoDrive":"AutoDrive – Compre seu carro";
+  render();
+ }
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+fillModels();route();
+loadCars();
+</script>
 </body>
-
 </html>
