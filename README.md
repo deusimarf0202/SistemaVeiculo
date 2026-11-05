@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-O projeto e a API ficam disponíveis em `http://localhost:3001`. Os veículos podem ser editados em `api/db.json`.
+O projeto e a API ficam disponíveis em `http://localhost:8080`. Os veículos podem ser editados em `api/db.json`.
 
 Para executar somente a API em modo de observação:
 
